@@ -1,6 +1,7 @@
 package com.gulshan.collinsonassignment.presentation.mvi
 
 import app.cash.turbine.test
+import com.gulshan.collinsonassignment.data.util.NetworkMonitor
 import com.gulshan.collinsonassignment.domain.model.ActivityRecommendation
 import com.gulshan.collinsonassignment.domain.model.ActivityType
 import com.gulshan.collinsonassignment.domain.model.City
@@ -35,6 +36,7 @@ class WeatherViewModelTest {
     private val searchCitiesUseCase: SearchCitiesUseCase = mockk()
     private val getRecentCitiesUseCase: GetRecentCitiesUseCase = mockk()
     private val getActivityRankingsUseCase: GetActivityRankingsUseCase = mockk()
+    private val networkMonitor: NetworkMonitor = mockk()
 
     private val testDispatcher = StandardTestDispatcher()
 
@@ -66,6 +68,7 @@ class WeatherViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { getRecentCitiesUseCase() } returns flowOf(emptyList())
+        every { networkMonitor.isOnline } returns flowOf(true)
     }
 
     @After
@@ -78,7 +81,8 @@ class WeatherViewModelTest {
         val viewModel = WeatherViewModel(
             searchCitiesUseCase,
             getRecentCitiesUseCase,
-            getActivityRankingsUseCase
+            getActivityRankingsUseCase,
+            networkMonitor
         )
 
         viewModel.uiState.test {
@@ -96,7 +100,8 @@ class WeatherViewModelTest {
         val viewModel = WeatherViewModel(
             searchCitiesUseCase,
             getRecentCitiesUseCase,
-            getActivityRankingsUseCase
+            getActivityRankingsUseCase,
+            networkMonitor
         )
 
         viewModel.onIntent(WeatherIntent.OnCitySelected(sampleCity))
@@ -124,7 +129,8 @@ class WeatherViewModelTest {
         val viewModel = WeatherViewModel(
             searchCitiesUseCase,
             getRecentCitiesUseCase,
-            getActivityRankingsUseCase
+            getActivityRankingsUseCase,
+            networkMonitor
         )
 
         viewModel.onIntent(WeatherIntent.OnCitySelected(sampleCity))
@@ -146,7 +152,8 @@ class WeatherViewModelTest {
         val viewModel = WeatherViewModel(
             searchCitiesUseCase,
             getRecentCitiesUseCase,
-            getActivityRankingsUseCase
+            getActivityRankingsUseCase,
+            networkMonitor
         )
 
         viewModel.onIntent(WeatherIntent.OnCitySelected(sampleCity))

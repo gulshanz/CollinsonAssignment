@@ -14,6 +14,7 @@ import com.gulshan.collinsonassignment.data.source.remote.CityRemoteDataSource
 import com.gulshan.collinsonassignment.data.source.remote.CityRemoteDataSourceImpl
 import com.gulshan.collinsonassignment.data.source.remote.WeatherRemoteDataSource
 import com.gulshan.collinsonassignment.data.source.remote.WeatherRemoteDataSourceImpl
+import com.gulshan.collinsonassignment.data.util.NetworkMonitor
 import com.gulshan.collinsonassignment.domain.repository.CityRepository
 import com.gulshan.collinsonassignment.domain.repository.WeatherRepository
 import com.gulshan.collinsonassignment.domain.scorer.ActivityRankingEngine
@@ -31,6 +32,9 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 val appModule = module {
+    // Utility
+    single { NetworkMonitor(androidContext()) }
+
     // Network Client
     single {
         OkHttpClient.Builder()
@@ -89,5 +93,5 @@ val appModule = module {
     factory { GetActivityRankingsUseCase(get(), get(), get()) }
 
     // ViewModel
-    viewModel { WeatherViewModel(get(), get(), get()) }
+    viewModel { WeatherViewModel(get(), get(), get(), get()) }
 }

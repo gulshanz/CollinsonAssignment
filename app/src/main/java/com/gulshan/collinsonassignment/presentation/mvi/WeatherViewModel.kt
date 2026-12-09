@@ -2,6 +2,7 @@ package com.gulshan.collinsonassignment.presentation.mvi
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.gulshan.collinsonassignment.data.util.NetworkMonitor
 import com.gulshan.collinsonassignment.domain.model.ActivityRecommendation
 import com.gulshan.collinsonassignment.domain.model.City
 import com.gulshan.collinsonassignment.domain.usecase.GetActivityRankingsUseCase
@@ -26,7 +27,8 @@ import kotlinx.coroutines.launch
 class WeatherViewModel(
     private val searchCitiesUseCase: SearchCitiesUseCase,
     private val getRecentCitiesUseCase: GetRecentCitiesUseCase,
-    private val getActivityRankingsUseCase: GetActivityRankingsUseCase
+    private val getActivityRankingsUseCase: GetActivityRankingsUseCase,
+    private val networkMonitor: NetworkMonitor
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WeatherUiState())
@@ -40,6 +42,7 @@ class WeatherViewModel(
 
     init {
         observeRecentCities()
+        observeNetworkStatus()
         setupSearchDebounce()
     }
 
@@ -60,6 +63,16 @@ class WeatherViewModel(
                 _uiState.update { it.copy(recentCities = recents) }
                 if (_uiState.value.selectedCity == null && recents.isNotEmpty()) {
                     handleCitySelected(recents.first())
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun observeNetworkStatus() {
+        networkMonitor.isOnline
+            .onEach { isOnline ->
+                if (!isOnline) {
+                    _uiState.update { it.copy(isOfflineMode = true) }
                 }
             }
             .launchIn(viewModelScope)
